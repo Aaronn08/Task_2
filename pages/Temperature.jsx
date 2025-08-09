@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react";
+import axios from "axios";
 
 export default function Temperature() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("https://aaron08.pythonanywhere.com/temperature") 
-      .then((res) => res.json())
-      .then((result) => {
-        setData(result);
+    axios
+      .get("https://aaron08.pythonanywhere.com/temperature")
+      .then((res) => {
+        setData(res.data);
         setLoading(false);
       })
       .catch((err) => {
