@@ -1,36 +1,29 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import axios from "axios";
 
 export default function Temperature() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [fetchedTemp, setFetchedTemp] = useState(null);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    axios
-      .get("https://aaron08.pythonanywhere.com/temperature")
-      .then((res) => {
-        setData(res.data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error fetching temperature:", err);
-        setLoading(false);
-      });
-  }, []);
+  const API_BASE = "https://cors-anywhere.herokuapp.com/https://aaron08.pythonanywhere.com";
 
-  if (loading) return <p>Loading temperature...</p>;
+  const fetchTemperature = async () => {
+    try {
+      setError(null);
+      const res = await axios.get(`${API_BASE}/temperature`);
+      setFetchedTemp(res.data.temperature);
+    } catch (err) {
+      console.error(err);
+      setError("Failed to fetch temperature.");
+    }
+  };
 
   return (
     <div>
-      <h1>Current Temperature</h1>
-      {data ? (
-        <p>
-          {data.temperature}°{data.unit} <br />
-          <small>Last update: {data.timestamp}</small>
-        </p>
-      ) : (
-        <p>Failed to load data.</p>
-      )}
+      <h1>Temperature</h1>
+      <button onClick={fetchTemperature}>Get Temperature</button>
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      {fetchedTemp !== null && <p>{fetchedTemp}°C</p>}
     </div>
   );
 }
